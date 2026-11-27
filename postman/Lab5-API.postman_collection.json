@@ -1,0 +1,1018 @@
+{
+  "info": {
+    "_postman_id": "b6f1c2a4-5d3e-4f7a-9c21-0a5e7d4b3f15",
+    "name": "Lab 5 - API REST Product",
+    "description": "Tests de l'API REST CRUD de produits (Node.js / Express, données en mémoire). Lab 5, Master IAIDDWM, FST Marrakech. Les dossiers sont à lancer dans l'ordre : le produit créé en 03 est modifié en 04 puis supprimé en 05, donc la collection peut être relancée sans redémarrer le serveur.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 - Accueil et docs",
+      "description": "Vérification que le serveur répond et que la doc Swagger est dispo.",
+      "item": [
+        {
+          "name": "01 - GET Accueil",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Temps de réponse < 500 ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(500);",
+                  "});",
+                  "pm.test(\"Réponse au format JSON\", function () {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Message de bienvenue correct\", function () {",
+                  "    pm.expect(json.message).to.eql(\"Bienvenue sur l'API REST Product - LAB 5\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": []
+            },
+            "description": "Route d'accueil de l'API, elle renvoie juste un message de bienvenue."
+          },
+          "response": []
+        },
+        {
+          "name": "02 - GET Spec OpenAPI",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Temps de réponse < 500 ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(500);",
+                  "});",
+                  "pm.test(\"Réponse au format JSON\", function () {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Version OpenAPI 3.0.0\", function () {",
+                  "    pm.expect(json.openapi).to.eql(\"3.0.0\");",
+                  "});",
+                  "pm.test(\"Titre Product API\", function () {",
+                  "    pm.expect(json.info.title).to.eql(\"Product API\");",
+                  "});",
+                  "pm.test(\"Les chemins des produits sont documentés\", function () {",
+                  "    pm.expect(json.paths).to.have.property(\"/api/products\");",
+                  "    pm.expect(json.paths).to.have.property(\"/api/products/{id}\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api-docs.json",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api-docs.json"
+              ]
+            },
+            "description": "Récupère la spécification OpenAPI (Swagger) au format JSON."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "02 - Lecture",
+      "description": "Lecture de la liste des produits et d'un produit par son id.",
+      "item": [
+        {
+          "name": "03 - GET Liste des produits",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Temps de réponse < 500 ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(500);",
+                  "});",
+                  "pm.test(\"Réponse au format JSON\", function () {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success vaut true\", function () {",
+                  "    pm.expect(json.success).to.eql(true);",
+                  "});",
+                  "pm.test(\"data est un tableau et count >= 3\", function () {",
+                  "    pm.expect(json.data).to.be.an(\"array\");",
+                  "    pm.expect(json.count).to.be.at.least(3);",
+                  "});",
+                  "pm.test(\"count correspond à la taille de data\", function () {",
+                  "    pm.expect(json.count).to.eql(json.data.length);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ]
+            },
+            "description": "Récupère tous les produits. Au démarrage il y a au moins les 3 produits de départ."
+          },
+          "response": []
+        },
+        {
+          "name": "04 - GET Produit id 2",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Temps de réponse < 500 ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(500);",
+                  "});",
+                  "pm.test(\"Réponse au format JSON\", function () {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success vaut true\", function () {",
+                  "    pm.expect(json.success).to.eql(true);",
+                  "});",
+                  "pm.test(\"Le produit a les champs id, name, price, stock\", function () {",
+                  "    pm.expect(json.data).to.have.all.keys(\"id\", \"name\", \"price\", \"stock\");",
+                  "});",
+                  "pm.test(\"C'est bien la Souris Sans Fil\", function () {",
+                  "    pm.expect(json.data.id).to.eql(2);",
+                  "    pm.expect(json.data.name).to.eql(\"Souris Sans Fil\");",
+                  "    pm.expect(json.data.price).to.eql(25.99);",
+                  "    pm.expect(json.data.stock).to.eql(50);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products/2",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "2"
+              ]
+            },
+            "description": "Récupère le produit avec l'id 2 (la souris sans fil des données de départ)."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "03 - Création",
+      "description": "Création d'un nouveau produit, son id est gardé dans la variable newId.",
+      "item": [
+        {
+          "name": "05 - POST Créer un produit",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test(\"Temps de réponse < 500 ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(500);",
+                  "});",
+                  "pm.test(\"Réponse au format JSON\", function () {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success vaut true et message de création\", function () {",
+                  "    pm.expect(json.success).to.eql(true);",
+                  "    pm.expect(json.message).to.eql(\"Produit créé avec succès\");",
+                  "});",
+                  "pm.test(\"Le produit créé a les bonnes valeurs\", function () {",
+                  "    pm.expect(json.data.id).to.be.a(\"number\");",
+                  "    pm.expect(json.data.name).to.eql(\"Tapis\");",
+                  "    pm.expect(json.data.price).to.eql(10);",
+                  "    pm.expect(json.data.stock).to.eql(5);",
+                  "});",
+                  "if (json.data && json.data.id !== undefined) {",
+                  "    pm.environment.set(\"newId\", json.data.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ]
+            },
+            "description": "Crée le produit Tapis. L'id renvoyé est enregistré dans la variable d'environnement newId pour la suite.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Tapis\",\n  \"price\": 10,\n  \"stock\": 5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "06 - GET Produit créé",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Temps de réponse < 500 ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(500);",
+                  "});",
+                  "pm.test(\"Réponse au format JSON\", function () {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success vaut true\", function () {",
+                  "    pm.expect(json.success).to.eql(true);",
+                  "});",
+                  "pm.test(\"Le produit a les champs id, name, price, stock\", function () {",
+                  "    pm.expect(json.data).to.have.all.keys(\"id\", \"name\", \"price\", \"stock\");",
+                  "});",
+                  "pm.test(\"Mêmes valeurs qu'à la création\", function () {",
+                  "    pm.expect(String(json.data.id)).to.eql(String(pm.environment.get(\"newId\")));",
+                  "    pm.expect(json.data.name).to.eql(\"Tapis\");",
+                  "    pm.expect(json.data.price).to.eql(10);",
+                  "    pm.expect(json.data.stock).to.eql(5);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products/{{newId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "{{newId}}"
+              ]
+            },
+            "description": "Vérifie que le produit qu'on vient de créer est bien récupérable avec son id."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "04 - Mise à jour",
+      "description": "Modification complète (PUT) puis partielle (PATCH) du produit créé.",
+      "item": [
+        {
+          "name": "07 - PUT Modifier le produit",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Temps de réponse < 500 ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(500);",
+                  "});",
+                  "pm.test(\"Réponse au format JSON\", function () {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success vaut true et message de mise à jour\", function () {",
+                  "    pm.expect(json.success).to.eql(true);",
+                  "    pm.expect(json.message).to.eql(\"Produit mis à jour avec succès\");",
+                  "});",
+                  "pm.test(\"Les nouvelles valeurs sont bien enregistrées\", function () {",
+                  "    pm.expect(String(json.data.id)).to.eql(String(pm.environment.get(\"newId\")));",
+                  "    pm.expect(json.data.name).to.eql(\"Tapis XXL\");",
+                  "    pm.expect(json.data.price).to.eql(15);",
+                  "    pm.expect(json.data.stock).to.eql(8);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products/{{newId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "{{newId}}"
+              ]
+            },
+            "description": "Remplace toutes les infos du produit créé (les 3 champs sont obligatoires avec PUT).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Tapis XXL\",\n  \"price\": 15,\n  \"stock\": 8\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "08 - PATCH Modifier le stock",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Temps de réponse < 500 ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(500);",
+                  "});",
+                  "pm.test(\"Réponse au format JSON\", function () {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success vaut true et message de modification partielle\", function () {",
+                  "    pm.expect(json.success).to.eql(true);",
+                  "    pm.expect(json.message).to.eql(\"Produit modifié partiellement avec succès\");",
+                  "});",
+                  "pm.test(\"Le stock passe à 20\", function () {",
+                  "    pm.expect(json.data.stock).to.eql(20);",
+                  "});",
+                  "pm.test(\"Le nom et le prix n'ont pas changé\", function () {",
+                  "    pm.expect(json.data.name).to.eql(\"Tapis XXL\");",
+                  "    pm.expect(json.data.price).to.eql(15);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products/{{newId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "{{newId}}"
+              ]
+            },
+            "description": "Change seulement le stock. Le nom et le prix doivent rester les mêmes.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"stock\": 20\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "09 - PATCH Prix négatif",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"Temps de réponse < 500 ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(500);",
+                  "});",
+                  "pm.test(\"Réponse au format JSON\", function () {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success vaut false et errors est un tableau\", function () {",
+                  "    pm.expect(json.success).to.eql(false);",
+                  "    pm.expect(json.errors).to.be.an(\"array\").that.is.not.empty;",
+                  "});",
+                  "const msgs = json.errors.map(function (e) { return e.msg; });",
+                  "pm.test(\"Erreur sur le prix\", function () {",
+                  "    pm.expect(msgs).to.include(\"Le prix doit être un nombre positif ou nul\");",
+                  "    const champs = json.errors.map(function (e) { return e.path; });",
+                  "    pm.expect(champs).to.include(\"price\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products/{{newId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "{{newId}}"
+              ]
+            },
+            "description": "Essaie de mettre un prix négatif, la validation doit refuser.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"price\": -3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "05 - Suppression",
+      "description": "Suppression du produit créé puis vérification qu'il n'existe plus.",
+      "item": [
+        {
+          "name": "10 - DELETE Supprimer le produit",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 204\", function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});",
+                  "pm.test(\"Temps de réponse < 500 ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(500);",
+                  "});",
+                  "pm.test(\"Le corps de la réponse est vide\", function () {",
+                  "    pm.expect(pm.response.text()).to.eql(\"\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products/{{newId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "{{newId}}"
+              ]
+            },
+            "description": "Supprime le produit créé au début. La réponse est un 204 sans corps."
+          },
+          "response": []
+        },
+        {
+          "name": "11 - GET Produit supprimé",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test(\"Temps de réponse < 500 ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(500);",
+                  "});",
+                  "pm.test(\"Réponse au format JSON\", function () {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success vaut false\", function () {",
+                  "    pm.expect(json.success).to.eql(false);",
+                  "});",
+                  "pm.test(\"Message Produit non trouvé\", function () {",
+                  "    pm.expect(json.error).to.be.an(\"object\");",
+                  "    pm.expect(json.error.status).to.eql(404);",
+                  "    pm.expect(json.error.message).to.eql(\"Produit non trouvé\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products/{{newId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "{{newId}}"
+              ]
+            },
+            "description": "Le produit a été supprimé donc on doit avoir un 404."
+          },
+          "response": []
+        },
+        {
+          "name": "12 - DELETE Produit déjà supprimé",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test(\"Temps de réponse < 500 ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(500);",
+                  "});",
+                  "pm.test(\"Réponse au format JSON\", function () {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success vaut false\", function () {",
+                  "    pm.expect(json.success).to.eql(false);",
+                  "});",
+                  "pm.test(\"Message Produit non trouvé\", function () {",
+                  "    pm.expect(json.error).to.be.an(\"object\");",
+                  "    pm.expect(json.error.status).to.eql(404);",
+                  "    pm.expect(json.error.message).to.eql(\"Produit non trouvé\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products/{{newId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "{{newId}}"
+              ]
+            },
+            "description": "On supprime encore le même produit, il n'existe plus donc 404."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "06 - Erreurs",
+      "description": "Cas d'erreur : id invalide, produit inexistant, validation et route inconnue.",
+      "item": [
+        {
+          "name": "13 - GET Id invalide",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"Temps de réponse < 500 ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(500);",
+                  "});",
+                  "pm.test(\"Réponse au format JSON\", function () {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success vaut false et errors est un tableau\", function () {",
+                  "    pm.expect(json.success).to.eql(false);",
+                  "    pm.expect(json.errors).to.be.an(\"array\").that.is.not.empty;",
+                  "});",
+                  "const msgs = json.errors.map(function (e) { return e.msg; });",
+                  "pm.test(\"Message Identifiant invalide\", function () {",
+                  "    pm.expect(msgs).to.include(\"Identifiant invalide\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products/1abc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "1abc"
+              ]
+            },
+            "description": "Id qui n'est pas un entier, la validation doit renvoyer 400."
+          },
+          "response": []
+        },
+        {
+          "name": "14 - GET Produit inexistant",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test(\"Temps de réponse < 500 ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(500);",
+                  "});",
+                  "pm.test(\"Réponse au format JSON\", function () {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success vaut false\", function () {",
+                  "    pm.expect(json.success).to.eql(false);",
+                  "});",
+                  "pm.test(\"Message Produit non trouvé\", function () {",
+                  "    pm.expect(json.error).to.be.an(\"object\");",
+                  "    pm.expect(json.error.status).to.eql(404);",
+                  "    pm.expect(json.error.message).to.eql(\"Produit non trouvé\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products/999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "999"
+              ]
+            },
+            "description": "Aucun produit avec l'id 999, on attend un 404."
+          },
+          "response": []
+        },
+        {
+          "name": "15 - POST Données invalides",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"Temps de réponse < 500 ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(500);",
+                  "});",
+                  "pm.test(\"Réponse au format JSON\", function () {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success vaut false et errors est un tableau\", function () {",
+                  "    pm.expect(json.success).to.eql(false);",
+                  "    pm.expect(json.errors).to.be.an(\"array\").that.is.not.empty;",
+                  "});",
+                  "const msgs = json.errors.map(function (e) { return e.msg; });",
+                  "pm.test(\"Chaque erreur a msg et path\", function () {",
+                  "    json.errors.forEach(function (e) {",
+                  "        pm.expect(e).to.have.property(\"msg\");",
+                  "        pm.expect(e).to.have.property(\"path\");",
+                  "    });",
+                  "});",
+                  "pm.test(\"Erreur sur le nom\", function () {",
+                  "    pm.expect(msgs).to.include(\"Le nom est obligatoire\");",
+                  "});",
+                  "pm.test(\"Erreur sur le prix\", function () {",
+                  "    pm.expect(msgs).to.include(\"Le prix doit être un nombre positif ou nul\");",
+                  "});",
+                  "pm.test(\"Erreur sur le stock manquant\", function () {",
+                  "    pm.expect(msgs).to.include(\"Le champ stock est obligatoire\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ]
+            },
+            "description": "Nom vide, prix négatif et stock manquant : plusieurs erreurs de validation.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"\",\n  \"price\": -1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "16 - PUT Champs manquants",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"Temps de réponse < 500 ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(500);",
+                  "});",
+                  "pm.test(\"Réponse au format JSON\", function () {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success vaut false et errors est un tableau\", function () {",
+                  "    pm.expect(json.success).to.eql(false);",
+                  "    pm.expect(json.errors).to.be.an(\"array\").that.is.not.empty;",
+                  "});",
+                  "const msgs = json.errors.map(function (e) { return e.msg; });",
+                  "pm.test(\"price et stock sont signalés\", function () {",
+                  "    const champs = json.errors.map(function (e) { return e.path; });",
+                  "    pm.expect(champs).to.include(\"price\");",
+                  "    pm.expect(champs).to.include(\"stock\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "1"
+              ]
+            },
+            "description": "PUT avec seulement le nom : price et stock sont obligatoires donc 400 (le produit 1 n'est pas modifié).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"X\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "17 - PUT Produit inexistant",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test(\"Temps de réponse < 500 ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(500);",
+                  "});",
+                  "pm.test(\"Réponse au format JSON\", function () {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success vaut false\", function () {",
+                  "    pm.expect(json.success).to.eql(false);",
+                  "});",
+                  "pm.test(\"Message Produit non trouvé\", function () {",
+                  "    pm.expect(json.error).to.be.an(\"object\");",
+                  "    pm.expect(json.error.status).to.eql(404);",
+                  "    pm.expect(json.error.message).to.eql(\"Produit non trouvé\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products/999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "999"
+              ]
+            },
+            "description": "Corps valide mais le produit 999 n'existe pas, donc 404.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Produit fantôme\",\n  \"price\": 5,\n  \"stock\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "18 - GET Route inconnue",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test(\"Temps de réponse < 500 ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(500);",
+                  "});",
+                  "pm.test(\"Réponse au format JSON\", function () {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Message Route non trouvée\", function () {",
+                  "    pm.expect(json.success).to.eql(false);",
+                  "    pm.expect(json.error.message).to.eql(\"Route non trouvée\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/unknown",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "unknown"
+              ]
+            },
+            "description": "Route qui n'existe pas dans l'API, on doit tomber sur le 404 par défaut."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
